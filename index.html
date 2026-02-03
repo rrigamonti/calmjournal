@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalmJournal - Il tuo spazio sicuro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; color: white; }
+        .container { max-width: 500px; margin: 0 auto; padding: 20px; }
+        
+        header { padding: 30px 0; text-align: center; }
+        h1 { font-size: 2rem; background: linear-gradient(135deg, #f59e0b, #d97706); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+        .tagline { color: #888; font-size: 0.95rem; }
+        
+        /* Date Display */
+        .date-display { text-align: center; padding: 20px; background: rgba(245, 158, 11, 0.1); border-radius: 16px; margin: 20px 0; }
+        .date-display .day { font-size: 2rem; font-weight: bold; color: #f59e0b; }
+        .date-display .date { color: #888; margin-top: 5px; }
+        
+        /* Mood Selector */
+        .mood-section { margin: 30px 0; }
+        .mood-section h2 { color: #f59e0b; margin-bottom: 15px; font-size: 1.1rem; }
+        .moods { display: flex; justify-content: center; gap: 15px; }
+        .mood-btn { width: 60px; height: 60px; border-radius: 50%; border: 3px solid transparent; background: rgba(255,255,255,0.1); cursor: pointer; transition: all 0.3s; font-size: 1.8rem; display: flex; align-items: center; justify-content: center; }
+        .mood-btn:hover { transform: scale(1.1); }
+        .mood-btn.selected { border-color: #f59e0b; background: rgba(245, 158, 11, 0.2); transform: scale(1.15); }
+        
+        /* Journal Input */
+        .journal-section { margin: 30px 0; }
+        .journal-section h2 { color: #f59e0b; margin-bottom: 15px; font-size: 1.1rem; }
+        textarea { width: 100%; padding: 20px; border: 2px solid rgba(255,255,255,0.1); border-radius: 16px; background: rgba(255,255,255,0.05); color: white; font-size: 1rem; resize: none; min-height: 150px; outline: none; transition: border-color 0.3s; }
+        textarea:focus { border-color: #f59e0b; }
+        textarea::placeholder { color: #666; }
+        
+        /* Gratitude */
+        .gratitude-section { margin: 30px 0; }
+        .gratitude-section h2 { color: #f59e0b; margin-bottom: 15px; font-size: 1.1rem; }
+        .gratitude-input { width: 100%; padding: 15px; border: 2px solid rgba(255,255,255,0.1); border-radius: 12px; background: rgba(255,255,255,0.05); color: white; font-size: 0.95rem; outline: none; margin-bottom: 10px; }
+        .gratitude-input:focus { border-color: #f59e0b; }
+        .gratitude-input::placeholder { color: #666; }
+        
+        /* Save Button */
+        .save-btn { width: 100%; padding: 18px; background: linear-gradient(135deg, #f59e0b, #d97706); border: none; border-radius: 16px; color: white; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin: 30px 0; transition: all 0.3s; }
+        .save-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3); }
+        
+        /* History */
+        .history-section { margin: 40px 0; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 30px; }
+        .history-section h2 { color: #f59e0b; margin-bottom: 20px; font-size: 1.1rem; }
+        .entry { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 15px; margin-bottom: 10px; }
+        .entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .entry-date { color: #888; font-size: 0.85rem; }
+        .entry-mood { font-size: 1.2rem; }
+        .entry-text { color: #ccc; font-size: 0.9rem; line-height: 1.5; }
+        .entry-gratitude { color: #10b981; font-size: 0.85rem; margin-top: 8px; font-style: italic; }
+        
+        /* Stats */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0; }
+        .stat { background: rgba(245, 158, 11, 0.1); padding: 20px; border-radius: 12px; text-align: center; }
+        .stat-num { font-size: 1.8rem; font-weight: bold; color: #f59e0b; }
+        .stat-label { font-size: 0.8rem; color: #888; margin-top: 5px; }
+        
+        /* Prompts */
+        .prompts { margin: 20px 0; }
+        .prompt-btn { display: block; width: 100%; padding: 12px 15px; background: rgba(255,255,255,0.05); border: none; border-radius: 10px; color: #aaa; text-align: left; cursor: pointer; margin-bottom: 8px; font-size: 0.9rem; transition: all 0.3s; }
+        .prompt-btn:hover { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📔 CalmJournal</h1>
+            <p class="tagline">Il tuo spazio sicuro per riflettere</p>
+        </header>
+
+        <!-- Date -->
+        <div class="date-display">
+            <div class="day" id="currentDay"></div>
+            <div class="date" id="currentDate"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-num" id="totalEntries">0</div>
+                <div class="stat-label">Giorni tracciati</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num" id="avgMood">-</div>
+                <div class="stat-label">Umore medio</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num" id="streak">0</div>
+                <div class="stat-label">Giorni consecutivi</div>
+            </div>
+        </div>
+
+        <!-- Mood -->
+        <div class="mood-section">
+            <h2>Come ti senti oggi?</h2>
+            <div class="moods">
+                <button class="mood-btn" onclick="setMood('😢')" title="Molto male">😢</button>
+                <button class="mood-btn" onclick="setMood('😔')" title="Male">😔</button>
+                <button class="mood-btn" onclick="setMood('😐')" title="Così così">😐</button>
+                <button class="mood-btn" onclick="setMood('🙂')" title="Bene">🙂</button>
+                <button class="mood-btn" onclick="setMood('😊')" title="Molto bene">😊</button>
+            </div>
+        </div>
+
+        <!-- Journal -->
+        <div class="journal-section">
+            <h2>Cosa ti preoccupa oggi?</h2>
+            <textarea id="journalText" placeholder="Scrivi liberamente... come è andata la giornata? Cosa hai provato?"></textarea>
+        </div>
+
+        <!-- Prompts -->
+        <div class="prompts">
+            <button class="prompt-btn" onclick="usePrompt('Oggi sono grato per...')">💡 Oggi sono grato per...</button>
+            <button class="prompt-btn" onclick="usePrompt('Una cosa positiva oggi è stata...')">💡 Una cosa positiva oggi è stata...</button>
+            <button class="prompt-btn" onclick="usePrompt('Oggi ho imparato...')">💡 Oggi ho imparato...</button>
+        </div>
+
+        <!-- Gratitude -->
+        <div class="gratitude-section">
+            <h2>Gratitudine quotidiana</h2>
+            <input type="text" class="gratitude-input" id="gratitudeText" placeholder="Una cosa per cui sei grato oggi...">
+        </div>
+
+        <!-- Save -->
+        <button class="save-btn" onclick="saveEntry()">💾 Salva今日 Entry</button>
+
+        <!-- History -->
+        <div class="history-section">
+            <h2>📜 Cronologia</h2>
+            <div id="history">
+                <p style="color: #666; text-align: center;">Nessuna entry ancora. Inizia oggi!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedMood = null;
+        const moodScores = { '😢': 1, '😔': 2, '😐': 3, '🙂': 4, '😊': 5 };
+        const moodEmojis = { 1: '😢', 2: '😔', 3: '😐', 4: '🙂', 5: '😊' };
+        
+        // Set today's date
+        const today = new Date();
+        const days = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+        const months = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+        document.getElementById('currentDay').textContent = days[today.getDay()];
+        document.getElementById('currentDate').textContent = `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
+        
+        // Load existing data
+        let entries = JSON.parse(localStorage.getItem('calmjournal_entries') || '[]');
+        updateStats();
+        renderHistory();
+        
+        function setMood(mood) {
+            selectedMood = mood;
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.textContent === mood) btn.classList.add('selected');
+            });
+        }
+        
+        function usePrompt(prompt) {
+            document.getElementById('journalText').value = prompt + ' ';
+            document.getElementById('journalText').focus();
+        }
+        
+        function saveEntry() {
+            const text = document.getElementById('journalText').value.trim();
+            const gratitude = document.getElementById('gratitudeText').value.trim();
+            
+            if (!selectedMood && !text && !gratitude) {
+                alert('Compila almeno un campo!');
+                return;
+            }
+            
+            const entry = {
+                date: today.toISOString(),
+                day: days[today.getDay()],
+                dateStr: `${today.getDate()} ${months[today.getMonth()]}`,
+                mood: selectedMood,
+                text: text,
+                gratitude: gratitude
+            };
+            
+            entries.unshift(entry);
+            localStorage.setItem('calmjournal_entries', JSON.stringify(entries));
+            
+            // Clear inputs
+            document.getElementById('journalText').value = '';
+            document.getElementById('gratitudeText').value = '';
+            selectedMood = null;
+            document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('selected'));
+            
+            updateStats();
+            renderHistory();
+            alert('Entry salvata! 💾');
+        }
+        
+        function updateStats() {
+            document.getElementById('totalEntries').textContent = entries.length;
+            
+            // Calculate average mood
+            const moodEntries = entries.filter(e => e.mood);
+            if (moodEntries.length > 0) {
+                const avg = moodEntries.reduce((sum, e) => sum + (moodScores[e.mood] || 0), 0) / moodEntries.length;
+                document.getElementById('avgMood').textContent = moodEmojis[Math.round(avg)] || '-';
+            }
+            
+            // Calculate streak (consecutive days)
+            let streak = 0;
+            const todayStr = today.toDateString();
+            for (let i = 0; i < entries.length; i++) {
+                const entryDate = new Date(entries[i].date).toDateString();
+                if (entryDate === todayStr || 
+                    entryDate === new Date(today - 86400000).toDateString() ||
+                    entryDate === new Date(today - 2*86400000).toDateString()) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            document.getElementById('streak').textContent = streak;
+        }
+        
+        function renderHistory() {
+            const history = document.getElementById('history');
+            if (entries.length === 0) return;
+            
+            history.innerHTML = entries.slice(0, 10).map(entry => `
+                <div class="entry">
+                    <div class="entry-header">
+                        <span class="entry-date">${entry.day}, ${entry.dateStr}</span>
+                        <span class="entry-mood">${entry.mood || ''}</span>
+                    </div>
+                    ${entry.text ? `<div class="entry-text">${entry.text}</div>` : ''}
+                    ${entry.gratitude ? `<div class="entry-gratitude">💚 Grato/a per: ${entry.gratitude}</div>` : ''}
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
